@@ -150,6 +150,16 @@ function render(){
 }
 $("q").oninput=render;
 render();
+  db.visits.push({
+  id: Date.now(),
+  patientId: +$("vPatient").value,
+  clinic: $("vClinic").value,
+  doctor: $("vDoctor").value,
+  fee, paid,
+  notes: $("vNotes").value.trim(),
+  date: new Date().toISOString(),
+  status: "waiting"   // ← السطر ده بس
+});
 </script>
 </body>
 </html>
