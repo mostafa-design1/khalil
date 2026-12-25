@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>المرضى | عيادات الخليل</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  a{text-decoration: none;color: #f0f3f0;}
+*{box-sizing:border-box}body{margin:0;font-family:Cairo,sans-serif;background:#f7faf8;color:#173b2b}
+header{height:72px;background:#078a4b;color:#fff;display:flex;align-items:center;padding:0 28px;font-size:29px;font-weight:900}
+main{width:min(100% - 40px,1180px);margin:28px auto}
+.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px}
+h1{margin:0}.top p{margin:2px 0;color:#718177;font-weight:700}
+.btn{background:#078a4b;color:#fff;border:0;border-radius:12px;padding:12px 20px;font:inherit;font-weight:900;cursor:pointer}
+.btn.gold{background:#e8c45c;color:#045f35}
+.search{margin:20px 0 14px;background:#fff;border:1.5px solid #e0ebe4;border-radius:13px;padding:0 15px;display:flex;align-items:center;gap:9px}
+.search input{border:0;outline:0;width:100%;height:47px;font:inherit;font-weight:700;direction:rtl;text-align:right}
+.card{background:#fff;border:1px solid #e7eee9;border-radius:17px;overflow:auto}
+table{width:100%;border-collapse:collapse;min-width:850px}
+th{text-align:right;color:#718177;font-size:13px;padding:15px;border-bottom:1px solid #edf2ee}
+td{padding:14px 15px;border-bottom:1px solid #f0f3f0;font-weight:700}
+.name{font-weight:900}.debt{color:#c62828;font-weight:900}.ok{color:#078a4b}
+.allergy{background:#fdecec;color:#c62828;padding:4px 11px;border-radius:99px;font-size:12px;font-weight:900}
+.acts button{border:0;border-radius:9px;padding:7px 12px;font:inherit;font-size:12px;font-weight:900;cursor:pointer;background:#eaf5ee;color:#045f35}
+.acts .del{background:#fdecec;color:#c62828}
+dialog{border:0;border-radius:20px;padding:26px;width:min(92vw,430px);font-family:Cairo}
+dialog::backdrop{background:rgba(0,40,20,.45)}
+dialog h2{margin:0 0 16px}
+dialog label{display:block;font-weight:900;font-size:13px;margin:12px 0 5px}
+dialog input,dialog select{width:100%;height:46px;border:1.5px solid #e0ebe4;border-radius:11px;padding:0 13px;font:inherit;font-weight:700}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.dbtns{display:flex;gap:10px;margin-top:20px}.dbtns button{flex:1}
+.cancel{background:#eef3f0;color:#173b2b}
+.empty{text-align:center;padding:45px;color:#718177;font-weight:800}
+</style>
+</head>
+<body>
+<header> <a href="home.html">عيادات الخليل</a></header>
+<main>
+  <div class="top">
+    <div><h1>المرضى</h1><p id="count"></p></div>
+    <div>
+      <button class="btn gold" onclick="openVisit()">+ كشف جديد</button>
+      <button class="btn" onclick="patientDlg.showModal()">+ مريض جديد</button>
+    </div>
+  </div>
+
+  <label class="search">🔎<input id="q" placeholder="ابحث برقم تليفون أو اسم المريض..."></label>
+
+  <section class="card"><table>
+    <thead><tr><th>الاسم</th><th>الموبايل</th><th>السن</th><th>عدد الكشوفات</th><th>آخر كشف</th><th>الحساب</th><th>تنبيه</th><th></th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table></section>
+</main>
+
+<!-- إضافة مريض -->
+<dialog id="patientDlg">
+  <h2>مريض جديد</h2>
+  <label>الاسم بالكامل</label><input id="pName">
+  <label>رقم الموبايل</label><input id="pPhone" inputmode="tel">
+  <div class="row2">
+    <div><label>تاريخ الميلاد</label><input id="pBirth" type="date"></div>
+    <div><label>حساسية من</label><input id="pAllergy" placeholder="لو مفيش سيبها فاضية"></div>
+  </div>
+  <div class="dbtns">
+    <button class="btn" onclick="addPatient()">حفظ المريض</button>
+    <button class="btn cancel" onclick="patientDlg.close()">إلغاء</button>
+  </div>
+</dialog>
+
+<!-- إضافة كشف -->
+<dialog id="visitDlg">
+  <h2>كشف جديد</h2>
+  <label>المريض</label><select id="vPatient"></select>
+  <div class="row2">
+    <div><label>العيادة</label>
+      <select id="vClinic"><option>باطنة</option><option>أسنان</option><option>عظام</option><option>أطفال</option><option>جلدية</option></select></div>
+    <div><label>الدكتور</label><input id="vDoctor" placeholder="د. ..."></div>
+  </div>
+  <div class="row2">
+    <div><label>سعر الكشف</label><input id="vFee" type="number" min="0"></div>
+    <div><label>المدفوع</label><input id="vPaid" type="number" min="0"></div>
+  </div>
+  <label>ملاحظات</label><input id="vNotes" placeholder="تشخيص أو ملاحظة">
+  <div class="dbtns">
+    <button class="btn" onclick="addVisit()">حفظ الكشف</button>
+    <button class="btn cancel" onclick="visitDlg.close()">إلغاء</button>
+  </div>
+</dialog>
+
+<script>
+let db = JSON.parse(localStorage.getItem("khalilClinic") || '{"patients":[],"visits":[]}');
+const save = () => localStorage.setItem("khalilClinic", JSON.stringify(db));
+const $ = id => document.getElementById(id);
+const age = b => b ? Math.floor((Date.now()-new Date(b))/31557600000)+" سنة" : "—";
+
+function addPatient(){
+  const name=$("pName").value.trim(), phone=$("pPhone").value.trim();
+  if(!name || !phone) return alert("اكتب الاسم ورقم الموبايل");
+  if(db.patients.some(p=>p.phone===phone)) return alert("الرقم ده متسجل قبل كده");
+  db.patients.push({id:Date.now(),name,phone,birth:$("pBirth").value,allergy:$("pAllergy").value.trim()});
+  save(); patientDlg.close(); render();
+  ["pName","pPhone","pBirth","pAllergy"].forEach(i=>$(i).value="");
+}
+
+function openVisit(patientId){
+  if(!db.patients.length) return alert("ضيف مريض الأول");
+  $("vPatient").innerHTML=db.patients.map(p=>`<option value="${p.id}">${p.name} - ${p.phone}</option>`).join("");
+  if(patientId) $("vPatient").value=patientId;
+  visitDlg.showModal();
+}
+
+function addVisit(){
+  const fee=+$("vFee").value||0, paid=+$("vPaid").value||0;
+  db.visits.push({id:Date.now(),patientId:+$("vPatient").value,
+    clinic:$("vClinic").value,doctor:$("vDoctor").value.trim(),
+    fee,paid,notes:$("vNotes").value.trim(),date:new Date().toISOString()});
+  save(); visitDlg.close(); render();
+}
+
+function removePatient(id){
+  if(!confirm("هتحذف المريض وكشوفاته، متأكد؟")) return;
+  db.patients=db.patients.filter(p=>p.id!==id);
+  db.visits=db.visits.filter(v=>v.patientId!==id);
+  save(); render();
+}
+
+function render(){
+  const q=$("q").value.trim();
+  const list=db.patients.filter(p=>p.name.includes(q)||p.phone.includes(q));
+  $("count").textContent=`${db.patients.length} مريض • ${db.visits.length} كشف متسجل`;
+  $("rows").innerHTML=list.map(p=>{
+    const visits=db.visits.filter(v=>v.patientId===p.id);
+    const balance=visits.reduce((s,v)=>s+(v.fee-v.paid),0);
+    const last=visits.at(-1);
+    return `<tr>
+      <td class="name">${p.name}</td>
+      <td dir="ltr" style="text-align:right">${p.phone}</td>
+      <td>${age(p.birth)}</td>
+      <td>${visits.length}</td>
+      <td>${last?last.clinic+" · "+new Date(last.date).toLocaleDateString("ar-EG"):"لسه مكشفش"}</td>
+      <td class="${balance>0?"debt":"ok"}">${balance>0?balance+" ج عليه":"خالص"}</td>
+      <td>${p.allergy?`<span class="allergy" title="حساسية من ${p.allergy}">⚠ حساسية</span>`:"—"}</td>
+      <td class="acts">
+        <button onclick="openVisit(${p.id})">+ كشف</button>
+        <button class="del" onclick="removePatient(${p.id})">حذف</button>
+      </td></tr>`;
+  }).join("") || `<tr><td colspan="8" class="empty">لسه مفيش مرضى، دوس "مريض جديد" وضيف أول واحد</td></tr>`;
+}
+$("q").oninput=render;
+render();
+</script>
+</body>
+</html>

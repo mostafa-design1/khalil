@@ -1,0 +1,162 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#078b49">
+  <title>عيادات الخليل | لوحة التحكم</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <a class="brand" href="#">عيادات الخليل</a>
+
+  <div class="header-meta">
+  
+    <label class="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="10.8" cy="10.8" r="6.3"/>
+        <path d="m15.5 15.5 5 5"/>
+      </svg>
+      <input id="search" type="search"
+      <input id="search" type="search"
+  placeholder="ابحث برقم تليفون أو اسم المريض..."
+        autocomplete="off">
+      <button id="clearSearch" type="button" aria-label="مسح البحث">×</button>
+    </label>
+  </div>
+</header>
+
+<main class="dashboard">
+
+  <section class="toolbar">
+    <div class="page-title">
+      <h1>لوحة التحكم</h1>
+      <p>إيه اللي محتاج يتعمل النهاردة؟</p>
+    </div>
+
+  </section>
+
+  <section class="cards-grid" id="cards">
+
+    <!-- كشف جديد -->
+    <a class="department-card" href="Untitled-1.html" style="--i:0"
+       data-name="كشف جديد حجز مريض">
+      <span class="card-icon">
+        <svg viewBox="0 0 48 48">
+          <path d="M24 9v30M9 24h30"/>
+        </svg>
+      </span>
+      <span class="card-label">كشف جديد</span>
+      <small>ابدأ تسجيل مريض</small>
+      <span class="card-shine"></span>
+    </a>
+
+    <!-- العيادات -->
+    <a class="department-card" href="#clinics" style="--i:1"
+       data-name="العيادات الدكاترة الانتظار">
+      <span class="card-icon">
+        <svg viewBox="0 0 48 48">
+          <path d="M16 9v10a8 8 0 0 0 16 0V9"/>
+          <path d="M12 9h8M28 9h8"/>
+          <path d="M24 27v4a8 8 0 0 0 16 0v-3"/>
+          <circle cx="40" cy="24" r="3"/>
+        </svg>
+      </span>
+      <span class="card-label">العيادات</span>
+      <small><b>14</b> كشف النهاردة · <b>3</b> في الانتظار</small>
+      <span class="card-shine"></span>
+    </a>
+
+    <!-- المعمل -->
+    <a class="department-card" href="#lab" style="--i:2"
+       data-name="المعمل تحاليل نتائج">
+      <span class="card-icon">
+        <svg viewBox="0 0 48 48">
+          <path d="M18 8h12M21 8v20l-7 11a3 3 0 0 0 3 5h14a3 3 0 0 0 3-5l-7-11V8"/>
+          <path d="M17 34h14M21 29h6"/>
+        </svg>
+      </span>
+      <span class="card-label">المعمل</span>
+      <small><b>5</b> نتائج لسه مخلصتش</small>
+      <span class="card-shine"></span>
+    </a>
+
+    <!-- الحسابات -->
+    <a class="department-card" href="#accounts" style="--i:3"
+       data-name="الحسابات فواتير خزنة">
+      <span class="card-icon">
+        <svg viewBox="0 0 48 48">
+          <path d="M24 7c-3 4-12 5-12 14 0 5 3 8 3 14 0 4 4 6 9 6s9-2 9-6c0-6 3-9 3-14 0-9-9-10-12-14Z"/>
+          <path d="M29 17c-2-3-10-2-10 2 0 5 10 3 10 9 0 4-7 6-11 2M24 14v21"/>
+        </svg>
+      </span>
+      <span class="card-label">الحسابات</span>
+      <small>إيراد النهاردة <b>4,850 ج</b></small>
+      <span class="card-shine"></span>
+    </a>
+
+  </section>
+
+  <p class="empty" id="emptyCards" hidden>مفيش قسم بالاسم ده.</p>
+
+  <section class="panel">
+    <div class="panel-head">
+      <div>
+        <h2>قائمة الانتظار</h2>
+        <p>متابعة المرضى المنتظرين حاليًا</p>
+      </div>
+      <a href="Untitled-1.html">عرض الكل <span>←</span></a>
+    </div>
+
+    <div class="waiting-list" id="waitingList">
+
+      <article class="row" data-search="أحمد محمد 01012345678 باطنة سامي">
+        <div class="patient-info">
+          <span class="patient-avatar">أ</span>
+          <b>أحمد محمد</b>
+        </div>
+        <span class="doctor-name">باطنة <i>·</i> د. سامي</span>
+        <em class="wait">منتظر 12 دقيقة</em>
+      </article>
+
+      <article class="row" data-search="سارة علي 01023456789 أسنان منى">
+        <div class="patient-info">
+          <span class="patient-avatar">س</span>
+          <b>سارة علي</b>
+        </div>
+        <span class="doctor-name">أسنان <i>·</i> د. منى</span>
+        <em class="inside">داخل الكشف</em>
+      </article>
+
+      <article class="row" data-search="محمود حسن 01034567890 عظام كريم">
+        <div class="patient-info">
+          <span class="patient-avatar">م</span>
+          <b>محمود حسن</b>
+        </div>
+        <span class="doctor-name">عظام <i>·</i> د. كريم</span>
+        <em class="wait">منتظر 4 دقائق</em>
+      </article>
+
+    </div>
+
+    <p class="empty" id="emptyPatients" hidden>
+      لا توجد نتائج مطابقة للبحث.
+    </p>
+  </section>
+
+  <footer class="dashboard-footer">
+    <span>عيادات الخليل</span>
+    <span>نظام إدارة العيادة</span>
+  </footer>
+
+</main>
+
+<script src="script.js"></script>
+</body>
+</html>
