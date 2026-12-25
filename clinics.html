@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>العيادات | عيادات الخليل</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Cairo,sans-serif;background:#f7faf8;color:#173b2b}
+header{height:72px;background:#078a4b;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 28px}
+.brand{font-size:27px;font-weight:900;color:#fff;text-decoration:none}
+main{width:min(100% - 40px,1100px);margin:30px auto}
+.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px}
+h1{margin:0}.top p{margin:2px 0;color:#718177;font-weight:700}
+.btn{background:#078a4b;color:#fff;border:0;border-radius:12px;padding:12px 20px;font:inherit;font-weight:900;cursor:pointer}
+.search{margin:20px 0 6px;background:#fff;border:1.5px solid #e0ebe4;border-radius:13px;padding:0 15px;display:flex;align-items:center;gap:9px}
+.search input{border:0;outline:0;width:100%;height:47px;font:inherit;font-weight:700;direction:rtl;text-align:right}
+h2.clinic{font-size:19px;margin:28px 0 13px;display:flex;align-items:center;gap:9px}
+h2.clinic::after{content:"";flex:1;height:1px;background:#e3ede6}
+h2.clinic span{background:#eaf5ee;color:#045f35;font-size:12px;padding:3px 11px;border-radius:99px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:16px}
+.doc{background:#fff;border:1px solid #e7eee9;border-radius:18px;padding:20px;transition:.3s}
+.doc:hover{transform:translateY(-4px);box-shadow:0 14px 26px rgba(0,80,43,.09)}
+.avatar{width:58px;height:58px;border-radius:50%;background:linear-gradient(150deg,#0a9652,#045f35);color:#fff;display:grid;place-items:center;font-size:24px;font-weight:900}
+.doc h3{margin:12px 0 2px;font-size:19px}
+.spec{color:#b68a2e;font-weight:900;font-size:13px}
+.meta{margin-top:13px;display:grid;gap:6px;color:#5b7568;font-weight:700;font-size:13px}
+.today{margin-top:14px;background:#fff8df;color:#886a20;border-radius:11px;padding:9px 13px;font-weight:900;font-size:13px}
+.acts{display:flex;gap:8px;margin-top:14px}
+.acts button{flex:1;border:0;border-radius:10px;padding:9px;font:inherit;font-size:12px;font-weight:900;cursor:pointer;background:#eaf5ee;color:#045f35}
+.acts .del{background:#fdecec;color:#c62828;flex:0 0 62px}
+.empty{text-align:center;padding:55px 20px;color:#718177;font-weight:800;background:#fff;border:1px dashed #cfded4;border-radius:18px;margin-top:22px}
+dialog{border:0;border-radius:20px;padding:26px;width:min(92vw,440px);font-family:Cairo}
+dialog::backdrop{background:rgba(0,40,20,.45)}
+dialog h2{margin:0 0 8px}
+dialog label{display:block;font-weight:900;font-size:13px;margin:13px 0 5px}
+dialog input,dialog select{width:100%;height:46px;border:1.5px solid #e0ebe4;border-radius:11px;padding:0 13px;font:inherit;font-weight:700}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.dbtns{display:flex;gap:10px;margin-top:22px}.dbtns button{flex:1}
+.cancel{background:#eef3f0;color:#173b2b}
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="index.html">عيادات الخليل</a>
+  <span style="font-weight:900">العيادات</span>
+</header>
+
+<main>
+  <div class="top">
+    <div><h1>العيادات والدكاترة</h1><p id="count"></p></div>
+    <button class="btn" onclick="openAdd()">+ إضافة دكتور</button>
+  </div>
+
+  <label class="search">🔎<input id="q" placeholder="ابحث باسم الدكتور أو التخصص..."></label>
+  <div id="list"></div>
+</main>
+
+<dialog id="doctorDlg">
+  <h2 id="dlgTitle">دكتور جديد</h2>
+  <label>اسم الدكتور</label><input id="dName" placeholder="د. ...">
+  <label>التخصص</label>
+  <select id="dClinic" onchange="toggleCustom()">
+    <option>باطنة</option><option>أسنان</option><option>عظام</option>
+    <option>أطفال</option><option>جلدية</option><option>نسا وتوليد</option>
+    <option>أنف وأذن</option><option>عيون</option><option>قلب</option>
+    <option value="other">تخصص تاني...</option>
+  </select>
+  <input id="dCustom" placeholder="اكتب التخصص" style="display:none;margin-top:9px">
+  <div class="row2">
+    <div><label>سعر الكشف</label><input id="dFee" type="number" min="0"></div>
+    <div><label>نسبته %</label><input id="dPercent" type="number" min="0" max="100" value="50"></div>
+  </div>
+  <div class="row2">
+    <div><label>أيام الشغل</label><input id="dDays" placeholder="السبت، الاتنين"></div>
+    <div><label>المواعيد</label><input id="dHours" placeholder="من 6 لـ 10 بالليل"></div>
+  </div>
+  <label>رقم الموبايل</label><input id="dPhone" inputmode="tel">
+  <div class="dbtns">
+    <button class="btn" onclick="saveDoctor()">حفظ</button>
+    <button class="btn cancel" onclick="doctorDlg.close()">إلغاء</button>
+  </div>
+</dialog>
+
+<script>
+let db = JSON.parse(localStorage.getItem("khalilClinic") || '{"patients":[],"visits":[],"doctors":[]}');
+db.doctors = db.doctors || [];
+const save = () => localStorage.setItem("khalilClinic", JSON.stringify(db));
+const $ = id => document.getElementById(id);
+let editingId = null;
+
+function toggleCustom(){
+  $("dCustom").style.display = $("dClinic").value === "other" ? "block" : "none";
+}
+function openAdd(){
+  editingId = null; $("dlgTitle").textContent = "دكتور جديد";
+  ["dName","dFee","dDays","dHours","dPhone","dCustom"].forEach(i=>$(i).value="");
+  $("dPercent").value = 50; $("dClinic").selectedIndex = 0; toggleCustom();
+  doctorDlg.showModal();
+}
+function openEdit(id){
+  const d = db.doctors.find(x=>x.id===id); if(!d) return;
+  editingId = id; $("dlgTitle").textContent = "تعديل " + d.name;
+  $("dName").value=d.name; $("dFee").value=d.fee||""; $("dPercent").value=d.percent??50;
+  $("dDays").value=d.days||""; $("dHours").value=d.hours||""; $("dPhone").value=d.phone||"";
+  const known=[...$("dClinic").options].some(o=>o.value===d.clinic);
+  $("dClinic").value = known ? d.clinic : "other";
+  $("dCustom").value = known ? "" : d.clinic; toggleCustom();
+  doctorDlg.showModal();
+}
+function saveDoctor(){
+  const name = $("dName").value.trim();
+  const clinic = $("dClinic").value==="other" ? $("dCustom").value.trim() : $("dClinic").value;
+  if(!name) return alert("اكتب اسم الدكتور");
+  if(!clinic) return alert("اكتب التخصص");
+  const data = {name, clinic, fee:+$("dFee").value||0, percent:+$("dPercent").value||0,
+    days:$("dDays").value.trim(), hours:$("dHours").value.trim(), phone:$("dPhone").value.trim()};
+  if(editingId) Object.assign(db.doctors.find(d=>d.id===editingId), data);
+  else db.doctors.push({id:Date.now(), ...data});
+  save(); doctorDlg.close(); render();
+}
+function removeDoctor(id){
+  const d = db.doctors.find(x=>x.id===id);
+  if(!confirm("هتحذف " + d.name + "، متأكد؟")) return;
+  db.doctors = db.doctors.filter(x=>x.id!==id);
+  save(); render();
+}
+function render(){
+  const q = $("q").value.trim();
+  const list = db.doctors.filter(d => d.name.includes(q) || d.clinic.includes(q));
+  const clinics = [...new Set(list.map(d=>d.clinic))];
+  const today = new Date().toDateString();
+  $("count").textContent = `${db.doctors.length} دكتور في ${new Set(db.doctors.map(d=>d.clinic)).size} عيادة`;
+
+  $("list").innerHTML = clinics.map(clinic => `
+    <h2 class="clinic">عيادة ${clinic} <span>${list.filter(d=>d.clinic===clinic).length} دكتور</span></h2>
+    <section class="grid">
+    ${list.filter(d=>d.clinic===clinic).map(d=>{
+      const mine = db.visits.filter(v=>v.doctor===d.name && new Date(v.date).toDateString()===today);
+      const waiting = mine.filter(v=>v.status==="waiting").length;
+      return `<article class="doc">
+        <div class="avatar">${d.name.replace("د.","").trim()[0] || "د"}</div>
+        <h3>${d.name}</h3><div class="spec">${d.clinic}</div>
+        <div class="meta">
+          <span>💰 الكشف ${d.fee||0} ج · نسبته ${d.percent??0}%</span>
+          ${d.days?`<span>📅 ${d.days}</span>`:""}
+          ${d.hours?`<span>🕐 ${d.hours}</span>`:""}
+          ${d.phone?`<span dir="ltr" style="text-align:right">📱 ${d.phone}</span>`:""}
+        </div>
+        <div class="today">النهاردة: ${mine.length} كشف${waiting?` · ${waiting} في الانتظار`:""}</div>
+        <div class="acts">
+          <button onclick="openEdit(${d.id})">تعديل</button>
+          <button class="del" onclick="removeDoctor(${d.id})">حذف</button>
+        </div>
+      </article>`;
+    }).join("")}
+    </section>`).join("")
+  || `<div class="empty">لسه مفيش دكاترة، دوس "إضافة دكتور" وضيف أول واحد بتخصصه</div>`;
+}
+$("q").oninput = render;
+render();
+</script>
+</body>
+</html>
