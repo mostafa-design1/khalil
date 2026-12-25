@@ -125,6 +125,47 @@
 
 </main>
 
-<script src="script.js"></script>
+<script>
+const db = JSON.parse(localStorage.getItem("khalilClinic") || '{"patients":[],"visits":[]}');
+const save = () => localStorage.setItem("khalilClinic", JSON.stringify(db));
+
+function renderWaiting(){
+  const today = new Date().toDateString();
+  const list = db.visits
+    .filter(v => new Date(v.date).toDateString() === today && v.status !== "done")
+    .sort((a,b) => new Date(a.date) - new Date(b.date));
+
+  document.getElementById("waitingList").innerHTML = list.map(v => {
+    const p = db.patients.find(x => x.id === v.patientId) || {name:"مريض محذوف", phone:""};
+    const mins = Math.max(0, Math.floor((Date.now() - new Date(v.date)) / 60000));
+    const inside = v.status === "inside";
+    return `
+    <article class="row" data-search="${p.name} ${p.phone} ${v.clinic} ${v.doctor}">
+      <div class="patient-info">
+        <span class="patient-avatar">${p.name[0]}</span>
+        <b>${p.name}</b>
+      </div>
+      <span class="doctor-name">${v.clinic} <i>·</i> ${v.doctor}</span>
+      <em class="${inside ? "inside" : "wait"}">
+        ${inside ? "داخل الكشف" : "منتظر " + mins + " دقيقة"}
+      </em>
+      <button onclick="setStatus(${v.id}, '${inside ? "done" : "inside"}')"
+        style="border:0;border-radius:9px;padding:7px 13px;font:inherit;font-size:12px;font-weight:900;cursor:pointer;background:#eaf5ee;color:#045f35">
+        ${inside ? "خلص ✓" : "دخّله"}
+      </button>
+    </article>`;
+  }).join("");
+
+  document.getElementById("emptyPatients").hidden = list.length > 0;
+}
+
+function setStatus(id, status){
+  const v = db.visits.find(x => x.id === id);
+  if(v){ v.status = status; save(); renderWaiting(); }
+}
+
+renderWaiting();
+setInterval(renderWaiting, 60000); // يحدث الدقايق كل دقيقة
+</script>
 </body>
 </html>
